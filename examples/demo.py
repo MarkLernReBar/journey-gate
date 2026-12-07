@@ -18,8 +18,10 @@ from journey_gate import (
     Ledger,
     PhaseOutcome,
     Row,
+    capture_revision_pinned_walk,
     classify,
     lint_source,
+    run_broker_hop_proof,
     summarize,
 )
 from journey_gate.live_portal import RunNamespace, new_run_tag
@@ -101,6 +103,48 @@ def main() -> int:
     ledger.teardown()
     print(f"  LIFO teardown order: {cleanup_order}")
     assert cleanup_order == ["sequence:seq-901", "contact:cnt-2", "company:cmp-1"]
+
+    print("\n== 5. Revision-pinned observation gate ==")
+    pinned_reads = iter([{"revision": "rev-abc123"}, {"revision": "rev-abc123"}])
+    ok_obs = capture_revision_pinned_walk(
+        lambda: {
+            "journey": "dashboard-smoke",
+            "revision": {"at_capture": "rev-abc123"},
+            "screenshot": {"path": "dashboard.png", "bytes": 4096},
+            "assertions": [],
+            "failure_reasons": [],
+        },
+        read_version=lambda: next(pinned_reads),
+        expected_revision="rev-abc123",
+    )
+    drift_reads = iter([{"revision": "rev-abc123"}, {"revision": "rev-def456"}])
+    drift_obs = capture_revision_pinned_walk(
+        lambda: {
+            "journey": "dashboard-smoke",
+            "revision": {"at_capture": "rev-abc123"},
+            "screenshot": {"path": "dashboard.png", "bytes": 4096},
+            "assertions": [],
+            "failure_reasons": [],
+        },
+        read_version=lambda: next(drift_reads),
+    )
+    print(f"  Pinned build verdict: {ok_obs.verdict} (agrees={ok_obs.revision.agrees})")
+    print(f"  Mid-walk deploy drift verdict: {drift_obs.verdict} ({drift_obs.failure_reasons[0]})")
+    assert ok_obs.passed and not drift_obs.passed
+
+    print("\n== 6. Hermetic dispatcher -> broker -> publisher -> worker proof ==")
+    hop_report = run_broker_hop_proof(
+        trace_id="demo-hop-001",
+        cell_slice_payload={
+            "results": [{"org_id": "tenant-42", "routable": True, "lifecycle": "active"}],
+            "next": None,
+        },
+    )
+    print(
+        f"  Broker hop passed: {hop_report.passed} | tenant={hop_report.tenant_id} | "
+        f"hops={len(hop_report.hops)} | {hop_report.ownership_summary}"
+    )
+    assert hop_report.passed and len(hop_report.hops) == 5
     print("\nAll journey-gate guarantees verified offline.")
     return 0
 

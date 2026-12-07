@@ -1,11 +1,11 @@
 # journey-gate
 
 **Zero-LLM pytest journey verification framework that blocks tautological agent-written tests and keeps live-SaaS end-to-end runs provably bounded.**
-It enforces an AST verdict linter over persisted read-backs, classifies every step into a 4-state verdict algebra (`PASS`, `FAIL`, `BLOCKED-ENV`, strict `KNOWN-GAP`), injects a monotonic clock and loopback RS256 OIDC fake, and wraps live targets in a 7-layer safety kit with LIFO teardown.
+It enforces an AST verdict linter over persisted read-backs, classifies every step into a 4-state verdict algebra (`PASS`, `FAIL`, `BLOCKED-ENV`, strict `KNOWN-GAP`), injects a monotonic clock and loopback RS256 OIDC fake, pins browser observation evidence to pre/at/post `/api/version` reads, proves hermetic `dispatcher -> broker -> publisher -> worker` queue isolation offline, and wraps live targets in a 7-layer safety kit with LIFO teardown.
 
 [![CI](https://github.com/MarkLernReBar/journey-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/MarkLernReBar/journey-gate/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
-[![Tests](https://img.shields.io/badge/tests-184%20passed-brightgreen.svg)](#verify-in-30-seconds)
+[![Tests](https://img.shields.io/badge/tests-200%20passed-brightgreen.svg)](#verify-in-30-seconds)
 [![Dependencies](https://img.shields.io/badge/deps-pytest%20%2B%20PyYAML-informational.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -18,6 +18,8 @@ It enforces an AST verdict linter over persisted read-backs, classifies every st
 | Flaky sleeps and slow scheduled jobs | Suites call `time.sleep()` for async effects or skip hourly sweeps and overnight send windows. | `eventually()` bounds polling at 60s and reports the last observed payload on `ReadBackTimeout`. `JourneyClock` freezes time and rejects backward jumps. |
 | Production drift or leaked sandbox rows | One misconfigured URL or crashed run mutates human fixtures or leaves orphaned CRM objects behind. | `LiveHubSpotDoor` and `target.py` enforce portal-id pinning, DNS and socket `EgressGuard`, bearer verification, run-tagged namespaces, owned-record mutation barriers, LIFO `Ledger` teardown, and post-run `sweep` leak checks. |
 | Self-approving CI snapshots | Pipelines regenerate broken snapshots or fail on noisy UUIDs and timestamps. | `assert_matches_snapshot()` masks timestamps and numbers record IDs and UUIDs deterministically while refusing `JOURNEY_SNAPSHOT_UPDATE=1` whenever `CI` is set. |
+| Stale or mid-deploy browser screenshots | Capture a screenshot without checking what build served it, attributing old pixels or mixed-build responses to the new deploy. | `revision_gate.py` brackets every walk with `/api/version` reads before, at capture, and after (`before == at_capture == after`), failing closed on any drift, missing read, missing screenshot, or SHA-256 mismatch. |
+| Single-queue or remote-broker CI collapse | Run eager in-process task stubs that hide broken queue routes, or point integration scripts at shared staging queues. | `broker_hop.py` enforces loopback-only broker URLs, strict `{results, next: None}` cell-slice envelopes, distinct admission vs terminal queue routes, and exclusive publisher vs terminal worker task ownership over `StubBrokerTransport`. |
 
 ## Verify in 30 seconds
 
@@ -27,13 +29,13 @@ Install the package and development tools:
 python3 -m pip install -e ".[dev]"
 ```
 
-Run the full framework test suite (184 tests, hermetic loopback sockets, zero API keys):
+Run the full framework test suite (200 tests, hermetic loopback sockets, zero API keys):
 
 ```sh
 PYTHONPATH=src pytest -q
 ```
 
-Run the offline demonstration of the AST verdict linter, 4-state verdict algebra, monotonic clock, write barrier, and LIFO cleanup ledger:
+Run the offline demonstration of the AST verdict linter, 4-state verdict algebra, monotonic clock, write barrier, LIFO cleanup ledger, revision-pinned observation gate, and hermetic broker-hop proof:
 
 ```sh
 PYTHONPATH=src python3 examples/demo.py
@@ -62,6 +64,13 @@ Observed output from `examples/demo.py`:
   Namespaced email: owner@acme.example -> owner@acme-example.jr202612041200-a1b2c3.journeys.sandbox.example
   WriteGuard: create=True, delete_foreign=False, delete_own=True, refused=['DELETE /api/v1/sequences/pre-existing/']
   LIFO teardown order: ['sequence:seq-901', 'contact:cnt-2', 'company:cmp-1']
+
+== 5. Revision-pinned observation gate ==
+  Pinned build verdict: PASS (agrees=True)
+  Mid-walk deploy drift verdict: FAIL (revision_agrees: the served revision CHANGED during the walk, so this artifact cannot be attributed to one build (before=rev-abc123 at_capture=rev-abc123 after=rev-def456))
+
+== 6. Hermetic dispatcher -> broker -> publisher -> worker proof ==
+  Broker hop passed: True | tenant=tenant-42 | hops=5 | publisher consumed outbox.consume_ready_envelope; terminal consumed jobs.execute_terminal_work
 
 All journey-gate guarantees verified offline.
 ```
@@ -122,6 +131,22 @@ Pointing a journey suite at a shared staging environment or live CRM sandbox eng
 ### In-process OIDC and browser guards (`journey_gate.fake_cognito`, `journey_gate.browser`)
 
 `fake_cognito.start_in_thread()` serves AWS Cognito `CUSTOM_AUTH` (`InitiateAuth` and `RespondToAuthChallenge`) on `127.0.0.1`, enforces `SECRET_HASH`, delegates password verification to your loopback credential endpoint, and publishes an ephemeral RS256 public key at `/.well-known/jwks.json`. `BrowserDoor` intercepts Playwright routes to abort non-loopback requests and unlisted API mutations before they leave the browser context.
+
+### Revision-pinned observation gate (`journey_gate.revision_gate`)
+
+`capture_revision_pinned_walk()` and `reconcile_observation_dir()` bind browser walk artifacts (`evidence.json`, `revision-before.json`, `revision-after.json`) to a single served build:
+
+- **Three-read agreement.** Requires non-empty `before == at_capture == after` from `/api/version` (plus optional `--expected-revision` matching the deployed commit SHA). Any missing read or mid-walk deploy rollover turns the verdict to `FAIL` with zero clock slack.
+- **Screenshot integrity.** Fails closed when `screenshot.path` is empty, and optionally verifies the screenshot file exists, is non-empty, and matches its declared `sha256`.
+- **Idempotent artifact output.** Replaces any prior `revision_agrees` assertion and recomputes `verdict`, rewriting `evidence.json` and `summary.md` cleanly on re-runs.
+
+### Hermetic broker-hop CI proof (`journey_gate.broker_hop`)
+
+`run_broker_hop_proof()` proves the full `dispatcher -> broker -> publisher -> worker` multi-hop topology offline in milliseconds using `StubBrokerTransport` (or any custom `BrokerTransport`):
+
+- **Loopback-only broker endpoints.** `require_loopback_url()`, `build_sqs_broker_url()`, and `validate_redis_loopback_url()` refuse non-loopback hosts, credentials, paths, or missing ports so CI proofs never target shared queues.
+- **Strict cell-slice wire witness.** `unwrap_cell_slice()` refuses bare lists, missing `results`, missing `next`, and truncated `next != None` responses.
+- **Exclusive route and worker ownership proof.** `assert_route_configuration()` and `assert_worker_task_ownership()` verify that admission and terminal tasks stay on distinct queues and that the publisher worker never consumes terminal work (and vice versa).
 
 ## License
 
