@@ -130,8 +130,14 @@ MIT. See [LICENSE](LICENSE).
 <!-- PORTFOLIO_STACK_START -->
 ## Part of the Proof-Carrying Agents stack
 
-- [proof-closure-pin](https://github.com/MarkLernReBar/proof-closure-pin): content-addressed AST import-closure cache keys and transitive statement-level symbol pinning against trusted `main`.
-- [agent-behavior-eval](https://github.com/MarkLernReBar/agent-behavior-eval): paired A/B workspace isolation with negative-control verification and null-replay sequential calibration.
-- [arch-check](https://github.com/MarkLernReBar/arch-check): zero-LLM AST import tier boundaries, repo-verified architecture claims, and silent-exception ratchets.
-- [decision-spec](https://github.com/MarkLernReBar/decision-spec): typed YAML rubric compiler with evidence-bound judgments and conformal abstention routing.
+This repository belongs to **Layer 4. Anti-overfit evaluation, testing, and improvement** in Mark Lerner's open-source [Proof-Carrying Agents portfolio](https://github.com/MarkLernReBar). Every repository replaces prompt guesswork with a mechanical check you can verify offline.
+
+| Repository | Mechanical guarantee |
+| --- | --- |
+| [antigravity-plugin-hillclimb](https://github.com/MarkLernReBar/antigravity-plugin-hillclimb) | Holdout-locked repo climbs, Thresholdout, CoW race lanes, Pareto/MAP-Elites, and flow-ux |
+| [agent-behavior-eval](https://github.com/MarkLernReBar/agent-behavior-eval) | Paired A/B workspaces, negative-control test checks, and null-replay calibration |
+| **journey-gate** (this repo) | Zero-LLM pytest E2E framework with AST verdict linting and 7-layer live-SaaS safety |
+| [agent-experience-audit-skills](https://github.com/MarkLernReBar/agent-experience-audit-skills) | Browser stream telemetry recorder, True/New/Mine UX audit skills, and Langfuse evals |
+
+Explore all 6 layers and the complete architecture map on the [MarkLernReBar profile](https://github.com/MarkLernReBar).
 <!-- PORTFOLIO_STACK_END -->
