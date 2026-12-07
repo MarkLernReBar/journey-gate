@@ -155,14 +155,15 @@ MIT. See [LICENSE](LICENSE).
 <!-- PORTFOLIO_STACK_START -->
 ## Part of the Proof-Carrying Agents stack
 
-This repository belongs to **Layer 4. Anti-overfit evaluation, testing, and improvement** in Mark Lerner's open-source [Proof-Carrying Agents portfolio](https://github.com/MarkLernReBar). Every repository replaces prompt guesswork with a mechanical check you can verify offline.
+This repository belongs to **Layer 4. Anti-overfit evaluation, testing, and autonomous improvement** in Mark Lerner's open-source [Proof-Carrying Agents portfolio](https://github.com/MarkLernReBar). Every repository replaces prompt guesswork with a mechanical check you can verify offline.
 
 | Repository | Mechanical guarantee |
 | --- | --- |
 | [antigravity-plugin-hillclimb](https://github.com/MarkLernReBar/antigravity-plugin-hillclimb) | Holdout-locked repo climbs, Thresholdout, CoW race lanes, Pareto/MAP-Elites, and flow-ux |
+| [outbound-copy-eval](https://github.com/MarkLernReBar/outbound-copy-eval) | Zero-LLM research-visibility detector, position-swap pairwise judge, compliance gate, and outcome-calibrated recipient simulator |
 | [agent-behavior-eval](https://github.com/MarkLernReBar/agent-behavior-eval) | Paired A/B workspaces, negative-control test checks, and null-replay calibration |
-| **journey-gate** (this repo) | Zero-LLM pytest E2E framework with AST verdict linting and 7-layer live-SaaS safety |
+| **journey-gate** (this repo) | Zero-LLM pytest E2E framework with AST verdict linting, revision-pinned observation, hermetic broker hops, and 7-layer live-SaaS safety |
 | [agent-experience-audit-skills](https://github.com/MarkLernReBar/agent-experience-audit-skills) | Browser stream telemetry recorder, True/New/Mine UX audit skills, and Langfuse evals |
 
-Explore all 6 layers and the complete architecture map on the [MarkLernReBar profile](https://github.com/MarkLernReBar).
+Explore all 6 layers and the complete 50-repository architecture map on the [MarkLernReBar profile](https://github.com/MarkLernReBar).
 <!-- PORTFOLIO_STACK_END -->
