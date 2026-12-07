@@ -148,7 +148,11 @@ def _run_pack(tmp_path_factory, source: str):
     root = tmp_path_factory.mktemp("pack")
     (root / "test_pack.py").write_text(textwrap.dedent(source), encoding="utf-8")
     rows_path, junit_path = root / "rows.json", root / "junit.xml"
-    env = {**os.environ, "PYTHONPATH": str(SRC)}
+    env = {
+        **os.environ,
+        "PYTHONPATH": str(SRC),
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    }
     env.pop("DJANGO_SETTINGS_MODULE", None)
     proc = subprocess.run(
         [
@@ -321,7 +325,11 @@ def test_long_title():
 def test_a_journey_needs_a_short_title(tmp_path_factory, source, message):
     root = tmp_path_factory.mktemp("untitled")
     (root / "test_pack.py").write_text(textwrap.dedent(source), encoding="utf-8")
-    env = {**os.environ, "PYTHONPATH": str(SRC)}
+    env = {
+        **os.environ,
+        "PYTHONPATH": str(SRC),
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    }
     env.pop("DJANGO_SETTINGS_MODULE", None)
     proc = subprocess.run(
         [
